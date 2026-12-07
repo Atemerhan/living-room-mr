@@ -13,6 +13,8 @@ namespace LivingRoomMR
         public Vector3 AimPoint => aimPoint != null ? aimPoint.position : transform.position;
         public event Action Died;
 
+        public void SetAimPoint(Transform point) => aimPoint = point;
+
         private void Awake() => Current = maxHealth;
 
         public void Damage(float amount)

@@ -10,6 +10,7 @@ namespace LivingRoomMR
         private const int FloorLayer = 28;
         private const int ObstaclesLayer = 29;
         private const int BuildingsLayer = 30;
+        private DesktopRound round;
         private Camera view;
         private BuildController builder;
         private BuildDefinition definition;
@@ -41,7 +42,7 @@ namespace LivingRoomMR
                 new Vector3(1.45f, 0.72f, 0.84f), ObstaclesLayer, new Color(0.62f, 0.43f, 0.25f));
             table.AddComponent<BuildSurface>().Configure(BuildSurface.Kind.Table,
                 BuildSurface.Rectangle(1.45f, 0.84f));
-            Box("Sofa proxy", new Vector3(0.7f, 0.55f, 1.15f),
+            Box("Sofa proxy", new Vector3(0.45f, 0.55f, -0.65f),
                 new Vector3(1.45f, 0.55f, 0.72f), ObstaclesLayer, new Color(0.36f, 0.49f, 0.56f));
 
             var root = new GameObject("Placed objects");
@@ -55,6 +56,8 @@ namespace LivingRoomMR
             builder = gameObject.AddComponent<BuildController>();
             int collidable = (1 << FloorLayer) | (1 << ObstaclesLayer) | (1 << BuildingsLayer);
             builder.Configure(definition, collidable, collidable, BuildingsLayer, root.transform);
+            round = gameObject.AddComponent<DesktopRound>();
+            round.Configure(builder, root.transform);
             builder.Placed += CountPlacement;
             Physics.SyncTransforms();
         }
@@ -91,6 +94,8 @@ namespace LivingRoomMR
             rotate = Input.GetKeyDown(KeyCode.R);
             cancel = Input.GetKeyDown(KeyCode.Escape);
 #endif
+            bool overHud = pointer.x < 470 && Screen.height - pointer.y < 155;
+            builder.SetUiCaptured(overHud || !round.Preparing);
             if (cancel)
             {
                 builder.CancelPreview();
@@ -124,11 +129,16 @@ namespace LivingRoomMR
             return root;
         }
 
-        private void CountPlacement(BuildDefinition _, GameObject placed, BuildSurface surface) =>
+        private void CountPlacement(BuildDefinition _, GameObject placed, BuildSurface surface)
+        {
+            round.ArmTower(placed);
             placed.name = $"Tower {++placedCount} ({surface.SurfaceKind})";
+        }
 
         private void OnGUI()
         {
+            if (round == null) return;
+            if (round.DrawControls()) placedCount = 0;
             GUI.Box(new Rect(12f, 12f, 380f, 70f),
                 $"Hold LMB to preview, drag, release to place\nR rotates 90 degrees. Esc cancels.\nPlaced: {placedCount}   {builder.Status}");
         }

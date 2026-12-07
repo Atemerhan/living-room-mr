@@ -12,6 +12,15 @@ namespace LivingRoomMR
         private readonly Collider[] nearby = new Collider[64];
         private float nextShot;
 
+        private Transform projectileRoot;
+        public void Configure(Transform origin, VirtualBolt bolt, int targets, Transform owner)
+        {
+            muzzle = origin;
+            boltPrefab = bolt;
+            enemyLayers = targets;
+            projectileRoot = owner;
+        }
+
         private void OnEnable() => nextShot = Time.time + Random.Range(0f, fireInterval);
 
         private void Update()
@@ -39,8 +48,9 @@ namespace LivingRoomMR
             if (nearest == null)
                 return;
             Vector3 direction = (nearest.AimPoint - muzzle.position).normalized;
-            VirtualBolt bolt = Instantiate(boltPrefab, muzzle.position, Quaternion.LookRotation(direction));
+            VirtualBolt bolt = Instantiate(boltPrefab, muzzle.position, Quaternion.LookRotation(direction), projectileRoot);
             bolt.Launch(direction, range, enemyLayers);
+            bolt.gameObject.SetActive(true);
         }
     }
 }
