@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 410" role="img" aria-labelledby="title desc">
+  <title id="title">桌面占位校验</title>
+  <desc id="desc">左图的占用盒完整落在支撑边界内。右图的建筑中心仍在桌面上，但旋转后占用盒超过桌沿，因此无法提交。</desc>
+  <defs>
+    <pattern id="grid" width="27" height="27" patternUnits="userSpaceOnUse">
+      <path d="M27 0H0V27" fill="none" stroke="#486279" stroke-opacity=".55"/>
+    </pattern>
+  </defs>
+  <rect width="1080" height="410" rx="20" fill="#142237"/>
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+    <text x="42" y="54" fill="#f5f8ff" font-size="28" font-weight="700">放置之前，检查整个占用盒</text>
+    <text x="42" y="83" fill="#c1d3e3" font-size="16">透明矩形代表建筑底面，外侧虚线表示预留边缘余量。</text>
+    <rect x="40" y="108" width="487" height="267" rx="16" fill="#1c3148" stroke="#425e77"/>
+    <rect x="553" y="108" width="487" height="267" rx="16" fill="#1c3148" stroke="#425e77"/>
+    <text x="64" y="145" fill="#9df1d1" font-size="21" font-weight="700">✓ 可放置</text>
+    <text x="577" y="145" fill="#ffaba6" font-size="21" font-weight="700">× 拒绝放置</text>
+    <g fill="#2d485e" stroke="#90aec4" stroke-width="2">
+      <rect x="84" y="171" width="370" height="140" rx="6"/>
+      <rect x="597" y="171" width="370" height="140" rx="6"/>
+    </g>
+    <g fill="url(#grid)">
+      <rect x="85" y="172" width="368" height="138" rx="5"/>
+      <rect x="598" y="172" width="368" height="138" rx="5"/>
+    </g>
+    <rect x="183" y="191" width="160" height="100" rx="5" fill="none" stroke="#8aebc8" stroke-width="2" stroke-dasharray="5 4"/>
+    <rect x="191" y="199" width="144" height="84" rx="4" fill="#6ee0b7" fill-opacity=".29" stroke="#8aebc8" stroke-width="2"/>
+    <circle cx="263" cy="241" r="5" fill="#e5fff5"/>
+    <text x="356" y="199" fill="#d1dfea" font-size="14">桌面边界</text>
+    <g transform="translate(888 258) rotate(-90)">
+      <rect x="-80" y="-50" width="160" height="100" rx="5" fill="none" stroke="#ffa7a2" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="-72" y="-42" width="144" height="84" rx="4" fill="#ff8f8b" fill-opacity=".32" stroke="#ffa7a2" stroke-width="2"/>
+    </g>
+    <circle cx="888" cy="258" r="5" fill="#fff0ef"/>
+    <path d="M939 324H975V285" fill="none" stroke="#ffa7a2" stroke-width="2"/>
+    <text x="767" y="288" fill="#f5d1d0" font-size="15">中心在桌内</text>
+    <text x="960" y="269" fill="#f5d1d0" font-size="15">越界</text>
+    <text x="64" y="350" fill="#d3e1eb" font-size="16">四角和边线均满足支撑范围。</text>
+    <text x="577" y="354" fill="#d3e1eb" font-size="16">旋转后，长边越过桌沿。</text>
+  </g>
+</svg>

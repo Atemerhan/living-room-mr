@@ -1,0 +1,199 @@
+using System;
+using UnityEngine;
+
+namespace LivingRoomMR
+{
+    public sealed class BuildController : MonoBehaviour
+    {
+        [SerializeField] private BuildDefinition selected;
+        [SerializeField] private Transform buildingsRoot;
+        [SerializeField] private LayerMask rayMask;
+        [SerializeField] private LayerMask occupancyMask;
+        [SerializeField, Range(0, 31)] private int buildingLayer;
+        [SerializeField, Min(0f)] private float snapStep = 0.05f;
+        [SerializeField, Min(0f)] private float edgeMargin = 0.012f;
+        [SerializeField, Min(0.1f)] private float rayDistance = 6f;
+        [SerializeField] private Color validColor = new Color(0.1f, 0.8f, 0.55f);
+        [SerializeField] private Color invalidColor = new Color(0.92f, 0.25f, 0.18f);
+
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private GameObject ghost;
+        private Renderer[] ghostRenderers;
+        private MaterialPropertyBlock tint;
+        private bool wasHeld;
+        private bool blockedUntilRelease;
+        private bool uiCaptured;
+        private int quarterTurns;
+
+        public event Action<BuildDefinition, GameObject, BuildSurface> Placed;
+
+        public void Configure(BuildDefinition definition, LayerMask aiming, LayerMask occupancy,
+            int placedLayer, Transform root)
+        {
+            Select(definition);
+            rayMask = aiming;
+            occupancyMask = occupancy;
+            buildingLayer = placedLayer;
+            buildingsRoot = root;
+        }
+
+        public void Select(BuildDefinition definition)
+        {
+            CancelPreview();
+            selected = definition;
+            quarterTurns = 0;
+            if (ghost != null)
+                Destroy(ghost);
+            ghost = null;
+        }
+
+        public void RotateClockwise() => quarterTurns = (quarterTurns + 1) % 4;
+
+        public void SetUiCaptured(bool captured)
+        {
+            uiCaptured = captured;
+            if (captured)
+                CancelPreview();
+        }
+
+        public void CancelPreview()
+        {
+            wasHeld = false;
+            blockedUntilRelease = true;
+            if (ghost != null)
+                ghost.SetActive(false);
+        }
+
+        public void BeginFrame(Ray ray, bool validInput, bool held)
+        {
+            if (!validInput || uiCaptured)
+            {
+                CancelPreview();
+                return;
+            }
+            if (blockedUntilRelease)
+            {
+                if (!held)
+                    blockedUntilRelease = false;
+                return;
+            }
+            if (held)
+            {
+                UpdatePreview(ray);
+            }
+            else if (wasHeld)
+            {
+                if (ghost != null)
+                    ghost.SetActive(false);
+                Physics.SyncTransforms();
+                if (TryPose(ray, out Pose pose, out BuildSurface support) &&
+                    CanPlace(pose, support))
+                {
+                    GameObject placed = Instantiate(selected.prefab, pose.position, pose.rotation, buildingsRoot);
+                    SetColliderLayers(placed, buildingLayer);
+                    placed.SetActive(true);
+                    Physics.SyncTransforms();
+                    Placed?.Invoke(selected, placed, support);
+                }
+            }
+            wasHeld = held;
+        }
+
+        private bool TryPose(Ray ray, out Pose pose, out BuildSurface support)
+        {
+            pose = default;
+            support = null;
+            if (selected == null || selected.prefab == null ||
+                selected.size.x <= 0f || selected.size.y <= 0.01f || selected.size.z <= 0f ||
+                !Physics.Raycast(ray, out RaycastHit hit, rayDistance, rayMask, QueryTriggerInteraction.Ignore))
+                return false;
+
+            support = hit.collider.GetComponentInParent<BuildSurface>();
+            if (support == null || !support.isActiveAndEnabled ||
+                Vector3.Dot(hit.normal, support.transform.up) < 0.95f)
+                return false;
+
+            pose = new Pose(support.Snap(hit.point, snapStep),
+                support.transform.rotation * Quaternion.Euler(0f, 90f * quarterTurns, 0f));
+            return true;
+        }
+
+        private bool CanPlace(Pose pose, BuildSurface support)
+        {
+            if ((selected.allowedSurfaces & support.SurfaceKind) == 0)
+                return false;
+            Vector3 half = selected.size * 0.5f;
+            if (!support.ContainsFootprint(pose, new Vector2(half.x + edgeMargin, half.z + edgeMargin)))
+                return false;
+
+            const float clearance = 0.006f;
+            Vector3 center = pose.position + pose.rotation * Vector3.up *
+                (half.y + clearance * 0.5f);
+            half.y -= clearance * 0.5f;
+            return !Physics.CheckBox(center, half, pose.rotation, occupancyMask,
+                QueryTriggerInteraction.Ignore);
+        }
+
+        private void UpdatePreview(Ray ray)
+        {
+            if (!TryPose(ray, out Pose pose, out BuildSurface support))
+            {
+                if (ghost != null)
+                    ghost.SetActive(false);
+                return;
+            }
+
+            if (ghost == null)
+            {
+                if (selected.previewPrefab != null)
+                {
+                    ghost = Instantiate(selected.previewPrefab);
+                }
+                else
+                {
+                    ghost = new GameObject("Build preview");
+                    GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    visual.transform.SetParent(ghost.transform, false);
+                    visual.transform.localScale = selected.size;
+                    visual.transform.localPosition = Vector3.up * selected.size.y * 0.5f;
+                }
+                foreach (Collider item in ghost.GetComponentsInChildren<Collider>(true))
+                    item.enabled = false;
+                ghostRenderers = ghost.GetComponentsInChildren<Renderer>(true);
+                tint = new MaterialPropertyBlock();
+            }
+
+            ghost.transform.SetPositionAndRotation(pose.position, pose.rotation);
+            ghost.SetActive(true);
+            Color color = CanPlace(pose, support) ? validColor : invalidColor;
+            foreach (Renderer item in ghostRenderers)
+            {
+                item.GetPropertyBlock(tint);
+                tint.SetColor(BaseColor, color);
+                tint.SetColor(ColorId, color);
+                item.SetPropertyBlock(tint);
+            }
+        }
+
+        private static void SetColliderLayers(GameObject placed, int layer)
+        {
+            foreach (Collider item in placed.GetComponentsInChildren<Collider>(true))
+                item.gameObject.layer = layer;
+        }
+
+        private void OnDisable() => CancelPreview();
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus)
+                CancelPreview();
+        }
+
+        private void OnDestroy()
+        {
+            if (ghost != null)
+                Destroy(ghost);
+        }
+    }
+}

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 570" role="img" aria-labelledby="title desc">
+  <title id="title">客厅战场与游乐园概念布局</title>
+  <desc id="desc">桌面塔位于高处，虚拟敌人从门内出发绕开沙发到基地。虚线表示规划中的高架轨道。</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1">
+      <stop stop-color="#101d30"/>
+      <stop offset="1" stop-color="#1c2d42"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#486279" stroke-opacity=".42"/>
+    </pattern>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 1L9 5 0 9Z" fill="#ffbc72"/>
+    </marker>
+  </defs>
+  <rect width="1080" height="570" rx="22" fill="url(#background)"/>
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+    <text x="44" y="59" fill="#f2f7ff" font-size="32" font-weight="700">客厅战场与游乐园</text>
+    <text x="45" y="91" fill="#bdcfe0" font-size="16">房间俯视概念图 · 支撑面、虚拟战斗与规划轨道</text>
+    <path d="M90 145H692V522H90Z" fill="#243b51"/>
+    <path d="M90 145H692V522H90Z" fill="url(#grid)"/>
+    <path d="M90 386V145H692V522H90V469" stroke="#7794aa" stroke-width="5" fill="none" stroke-linejoin="round"/>
+    <path d="M90 469L137 437M137 437A57 57 0 0 0 90 409" fill="none" stroke="#c7d8e8" stroke-width="2"/>
+    <text x="109" y="494" fill="#d5e3ee" font-size="14">门内入口</text>
+    <path d="M153 200H408V277H598V422" fill="none" stroke="#e1a9ff" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round" stroke-linejoin="round"/>
+    <g stroke="#bd8ddf" stroke-width="2" fill="#263951">
+      <circle cx="153" cy="200" r="7"/><circle cx="408" cy="200" r="7"/>
+      <circle cx="408" cy="277" r="7"/><circle cx="598" cy="277" r="7"/><circle cx="598" cy="422" r="7"/>
+    </g>
+    <text x="188" y="184" fill="#eacafa" font-size="16" font-weight="700">规划中的轨道</text>
+    <rect x="165" y="251" width="166" height="88" rx="13" fill="#2a5a56" stroke="#76ddc1" stroke-width="2"/>
+    <text x="180" y="321" fill="#e0faf0" font-size="15">可建桌面</text>
+    <circle cx="276" cy="289" r="23" fill="#75e6c1" fill-opacity=".2" stroke="#75e6c1" stroke-width="2"/>
+    <path d="M267 282H285V298H267Z M272 274H280V284H272Z" fill="#9af2d6"/>
+    <rect x="395" y="328" width="165" height="89" rx="14" fill="#425d74" stroke="#81a0b9" stroke-width="2"/>
+    <path d="M407 349H548 M477 350V407" stroke="#8ea6ba" stroke-width="2"/>
+    <text x="417" y="383" fill="#f0f5fb" font-size="15">沙发障碍</text>
+    <path d="M113 431H177L231 381H353L385 442H530L589 466H622" fill="none" stroke="#ffbc72" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+    <g fill="#ffd9aa" stroke="#212e43" stroke-width="2">
+      <circle cx="177" cy="431" r="9"/><circle cx="294" cy="381" r="9"/><circle cx="462" cy="442" r="9"/>
+    </g>
+    <path d="M644 435L667 449V477L644 491 621 477V449Z" fill="#285875" stroke="#88d9ff" stroke-width="3"/>
+    <text x="628" y="469" fill="#f1fbff" font-size="16" font-weight="700">基地</text>
+    <rect x="725" y="145" width="305" height="377" rx="17" fill="#112032" stroke="#405a72"/>
+    <text x="749" y="183" fill="#f3f7fc" font-size="22" font-weight="700">一张房间，三类玩法</text>
+    <circle cx="760" cy="223" r="8" fill="#75e6c1"/>
+    <text x="785" y="229" fill="#a0f1d8" font-size="17" font-weight="700">自由建造</text>
+    <text x="785" y="255" fill="#c4d4e3" font-size="15">用手捏住预览，在桌面</text>
+    <text x="785" y="277" fill="#c4d4e3" font-size="15">或地板上旋转和放置。</text>
+    <circle cx="760" cy="323" r="8" fill="#ffbc72"/>
+    <text x="785" y="329" fill="#ffcf9f" font-size="17" font-weight="700">塔防战斗</text>
+    <text x="785" y="355" fill="#c4d4e3" font-size="15">敌人在地板导航，绕过</text>
+    <text x="785" y="377" fill="#c4d4e3" font-size="15">家具后抵达虚拟基地。</text>
+    <circle cx="760" cy="426" r="8" fill="#e1a9ff"/>
+    <text x="785" y="432" fill="#eccaFA" font-size="17" font-weight="700">轨道游乐 · 规划</text>
+    <text x="785" y="458" fill="#c4d4e3" font-size="15">搭建轨道与支撑柱，</text>
+    <text x="785" y="480" fill="#c4d4e3" font-size="15">观察或坐姿体验小车。</text>
+  </g>
+</svg>
