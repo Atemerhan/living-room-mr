@@ -130,7 +130,7 @@ namespace LivingRoomMR
         private void OnGUI()
         {
             GUI.Box(new Rect(12f, 12f, 380f, 70f),
-                $"Hold LMB to preview, drag, release to place\nR rotates 90 degrees. Esc cancels.\nPlaced: {placedCount}");
+                $"Hold LMB to preview, drag, release to place\nR rotates 90 degrees. Esc cancels.\nPlaced: {placedCount}   {builder.Status}");
         }
 
         private void OnApplicationFocus(bool hasFocus) => focused = hasFocus;

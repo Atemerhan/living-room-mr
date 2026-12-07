@@ -25,6 +25,38 @@ namespace LivingRoomMR
         private bool blockedUntilRelease;
         private bool uiCaptured;
         private int quarterTurns;
+        private bool roomReady = true;
+        public string Status { get; private set; } = "Ready";
+        public Func<Pose, Vector3, BuildSurface, string> RouteRule;
+        private readonly System.Collections.Generic.List<PlacedBuilding> buildings =
+            new System.Collections.Generic.List<PlacedBuilding>();
+
+        public void SetRoomReady(bool ready)
+        {
+            CancelPreview();
+            roomReady = ready;
+            if (!ready) { Status = "Room updating"; return; }
+            Physics.SyncTransforms();
+            buildings.RemoveAll(item => item == null);
+            foreach (var item in buildings)
+            {
+                Pose pose = new Pose(item.transform.position, item.transform.rotation);
+                var up = pose.rotation * Vector3.up;
+                string reason = "Support missing";
+                if (Physics.Raycast(pose.position + up * 0.04f, -up, out var hit, 0.08f,
+                    rayMask.value & ~(1 << buildingLayer), QueryTriggerInteraction.Ignore))
+                {
+                    var support = hit.collider.GetComponentInParent<BuildSurface>();
+                    if (support != null && support.SurfaceKind == item.Kind &&
+                        Mathf.Abs(Vector3.Dot(hit.point - pose.position, up)) < 0.012f &&
+                        Vector3.Dot(hit.normal, up) > 0.98f)
+                        reason = Validate(pose, support, item.Definition, item.transform);
+                }
+                item.RepositionReason = reason;
+                item.gameObject.SetActive(reason == null);
+                Physics.SyncTransforms();
+            }
+        }
 
         public event Action<BuildDefinition, GameObject, BuildSurface> Placed;
 
@@ -67,7 +99,7 @@ namespace LivingRoomMR
 
         public void BeginFrame(Ray ray, bool validInput, bool held)
         {
-            if (!validInput || uiCaptured)
+            if (!validInput || uiCaptured || !roomReady)
             {
                 CancelPreview();
                 return;
@@ -88,12 +120,17 @@ namespace LivingRoomMR
                     ghost.SetActive(false);
                 Physics.SyncTransforms();
                 if (TryPose(ray, out Pose pose, out BuildSurface support) &&
-                    CanPlace(pose, support))
+                    (Status = Validate(pose, support, selected) ?? RouteRule?.Invoke(pose, selected.size, support)) == null)
                 {
                     GameObject placed = Instantiate(selected.prefab, pose.position, pose.rotation, buildingsRoot);
                     SetColliderLayers(placed, buildingLayer);
                     placed.SetActive(true);
                     Physics.SyncTransforms();
+                    var record = placed.AddComponent<PlacedBuilding>();
+                    record.Definition = selected;
+                    record.Kind = support.SurfaceKind;
+                    buildings.Add(record);
+                    Status = "Placed";
                     Placed?.Invoke(selected, placed, support);
                 }
             }
@@ -102,6 +139,7 @@ namespace LivingRoomMR
 
         private bool TryPose(Ray ray, out Pose pose, out BuildSurface support)
         {
+            Status = "No supporting surface";
             pose = default;
             support = null;
             if (selected == null || selected.prefab == null ||
@@ -110,6 +148,8 @@ namespace LivingRoomMR
                 return false;
 
             support = hit.collider.GetComponentInParent<BuildSurface>();
+            if (support == null)
+                Status = hit.collider.gameObject.layer == buildingLayer ? "Building occupied" : "Furniture occupied";
             if (support == null || !support.isActiveAndEnabled ||
                 Vector3.Dot(hit.normal, support.transform.up) < 0.95f)
                 return false;
@@ -119,20 +159,27 @@ namespace LivingRoomMR
             return true;
         }
 
-        private bool CanPlace(Pose pose, BuildSurface support)
+        private string Validate(Pose pose, BuildSurface support, BuildDefinition definition, Transform ignore = null)
         {
-            if ((selected.allowedSurfaces & support.SurfaceKind) == 0)
-                return false;
-            Vector3 half = selected.size * 0.5f;
+            if ((definition.allowedSurfaces & support.SurfaceKind) == 0)
+                return "Surface type unavailable";
+            Vector3 half = definition.size * 0.5f;
             if (!support.ContainsFootprint(pose, new Vector2(half.x + edgeMargin, half.z + edgeMargin)))
-                return false;
+                return "Footprint outside support";
 
             const float clearance = 0.006f;
             Vector3 center = pose.position + pose.rotation * Vector3.up *
                 (half.y + clearance * 0.5f);
             half.y -= clearance * 0.5f;
-            return !Physics.CheckBox(center, half, pose.rotation, occupancyMask,
-                QueryTriggerInteraction.Ignore);
+            if (Physics.CheckBox(center, half, pose.rotation, occupancyMask.value & ~(1 << buildingLayer),
+                QueryTriggerInteraction.Ignore)) return "Furniture occupied";
+            if (ignore == null)
+                return Physics.CheckBox(center, half, pose.rotation, occupancyMask.value & (1 << buildingLayer),
+                    QueryTriggerInteraction.Ignore) ? "Building occupied" : null;
+            foreach (var hit in Physics.OverlapBox(center, half, pose.rotation, 1 << buildingLayer,
+                QueryTriggerInteraction.Ignore))
+                if (!hit.transform.IsChildOf(ignore)) return "Building occupied";
+            return null;
         }
 
         private void UpdatePreview(Ray ray)
@@ -166,7 +213,9 @@ namespace LivingRoomMR
 
             ghost.transform.SetPositionAndRotation(pose.position, pose.rotation);
             ghost.SetActive(true);
-            Color color = CanPlace(pose, support) ? validColor : invalidColor;
+            Status = Validate(pose, support, selected) ?? RouteRule?.Invoke(pose, selected.size, support);
+            Color color = Status == null ? validColor : invalidColor;
+            Status ??= "Ready to place";
             foreach (Renderer item in ghostRenderers)
             {
                 item.GetPropertyBlock(tint);

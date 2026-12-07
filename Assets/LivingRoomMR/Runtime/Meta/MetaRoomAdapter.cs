@@ -52,7 +52,7 @@ namespace LivingRoomMR
         public void RequestRebuild()
         {
             if (isActiveAndEnabled)
-                rebuildRequested = true;
+                { Clear(); rebuildRequested = true; }
         }
         private void OnRoomChanged(MRUKRoom room) => RequestRebuild();
 
@@ -75,6 +75,7 @@ namespace LivingRoomMR
             }
 
             proxyRoot = new GameObject("Room collision proxies");
+            proxyRoot.SetActive(false);
             bool hasFloor = false;
             foreach (MRUKAnchor anchor in room.Anchors)
             {
@@ -107,7 +108,9 @@ namespace LivingRoomMR
                 roomUnavailable?.Invoke();
                 return;
             }
+            proxyRoot.SetActive(true);
             Physics.SyncTransforms();
+            builder?.SetRoomReady(true);
             IsReady = true;
             roomReady?.Invoke();
         }
@@ -185,7 +188,7 @@ namespace LivingRoomMR
             bool wasReady = IsReady;
             IsReady = false;
             if (builder != null)
-                builder.CancelPreview();
+                builder.SetRoomReady(false);
             if (wasReady)
                 roomInvalidated?.Invoke();
             if (proxyRoot != null)
