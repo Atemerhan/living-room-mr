@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 272" role="img" aria-label="桌面格网路线变化示意">
+<rect width="800" height="272" fill="#15273a"/><g font-family="sans-serif" fill="white" font-size="19">
+<text x="24" y="34">摆塔时的路线预览 · 俯视规则示意</text>
+<rect x="300" y="76" width="210" height="72" rx="8" fill="#47637a"/><text x="385" y="118">沙发</text>
+<path d="M75 120H245V172H550V120H725" fill="none" stroke="#57d7ea" stroke-width="6"/>
+<rect x="391" y="155" width="32" height="46" fill="#c29a5a"/><text x="438" y="198">候选塔</text>
+<path d="M75 125H239V177H360V216H442V177H556V125H725" fill="none" stroke="#ffd45a" stroke-width="3" stroke-dasharray="9 4"/>
+<circle cx="75" cy="122" r="8" fill="#ff8d7c"/><text x="45" y="100">入口</text><text x="693" y="100">基地</text>
+<text x="26" y="252" fill="#57d7ea">实线 · 当前路线</text><text x="245" y="252" fill="#ffd45a">虚线 · 候选绕行（示意）</text></g></svg>

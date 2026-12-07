@@ -24,6 +24,7 @@ namespace LivingRoomMR
         private bool wasHeld;
         private bool blockedUntilRelease;
         private bool uiCaptured;
+        private bool focused = true;
         private int quarterTurns;
         private bool roomReady = true;
         public string Status { get; private set; } = "Ready";
@@ -89,8 +90,11 @@ namespace LivingRoomMR
                 CancelPreview();
         }
 
+        public event Action HideCandidate;
+
         public void CancelPreview()
         {
+            HideCandidate?.Invoke();
             wasHeld = false;
             blockedUntilRelease = true;
             if (ghost != null)
@@ -99,7 +103,7 @@ namespace LivingRoomMR
 
         public void BeginFrame(Ray ray, bool validInput, bool held)
         {
-            if (!validInput || uiCaptured || !roomReady)
+            if (!validInput || uiCaptured || !focused || !roomReady)
             {
                 CancelPreview();
                 return;
@@ -120,7 +124,7 @@ namespace LivingRoomMR
                     ghost.SetActive(false);
                 Physics.SyncTransforms();
                 if (TryPose(ray, out Pose pose, out BuildSurface support) &&
-                    (Status = Validate(pose, support, selected) ?? RouteRule?.Invoke(pose, selected.size, support)) == null)
+                    CheckCandidate(pose, support) == null)
                 {
                     GameObject placed = Instantiate(selected.prefab, pose.position, pose.rotation, buildingsRoot);
                     SetColliderLayers(placed, buildingLayer);
@@ -134,6 +138,7 @@ namespace LivingRoomMR
                     Placed?.Invoke(selected, placed, support);
                 }
             }
+            if (!held) HideCandidate?.Invoke();
             wasHeld = held;
         }
 
@@ -182,10 +187,19 @@ namespace LivingRoomMR
             return null;
         }
 
+        private string CheckCandidate(Pose pose, BuildSurface support)
+        {
+            Status = Validate(pose, support, selected);
+            if (Status != null) HideCandidate?.Invoke();
+            else Status = RouteRule?.Invoke(pose, selected.size, support);
+            return Status;
+        }
+
         private void UpdatePreview(Ray ray)
         {
             if (!TryPose(ray, out Pose pose, out BuildSurface support))
             {
+                HideCandidate?.Invoke();
                 if (ghost != null)
                     ghost.SetActive(false);
                 return;
@@ -213,8 +227,7 @@ namespace LivingRoomMR
 
             ghost.transform.SetPositionAndRotation(pose.position, pose.rotation);
             ghost.SetActive(true);
-            Status = Validate(pose, support, selected) ?? RouteRule?.Invoke(pose, selected.size, support);
-            Color color = Status == null ? validColor : invalidColor;
+            Color color = CheckCandidate(pose, support) == null ? validColor : invalidColor;
             Status ??= "Ready to place";
             foreach (Renderer item in ghostRenderers)
             {
@@ -235,6 +248,7 @@ namespace LivingRoomMR
 
         private void OnApplicationFocus(bool hasFocus)
         {
+            focused = hasFocus;
             if (!hasFocus)
                 CancelPreview();
         }

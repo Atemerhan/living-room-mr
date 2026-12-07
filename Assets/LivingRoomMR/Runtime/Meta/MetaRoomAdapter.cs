@@ -21,11 +21,16 @@ namespace LivingRoomMR
 
         private readonly List<Mesh> ownedMeshes = new List<Mesh>();
         private GameObject proxyRoot;
+        [SerializeField] private EnemyEntry[] entries = new EnemyEntry[0];
+#if LIVING_ROOM_NAV
+        [SerializeField] private NavMeshSurface navigation;
+#endif
         private bool rebuildRequested;
         public bool IsReady { get; private set; }
 
         private void OnEnable()
         {
+            Clear();
             if (mruk == null)
                 return;
             mruk.SceneLoadedEvent.AddListener(RequestRebuild);
@@ -61,7 +66,8 @@ namespace LivingRoomMR
             if (!rebuildRequested)
                 return;
             rebuildRequested = false;
-            Rebuild();
+            try { Rebuild(); }
+            catch (System.Exception error) { Clear(); roomUnavailable?.Invoke(); Debug.LogException(error, this); }
         }
 
         private void Rebuild()
@@ -111,8 +117,12 @@ namespace LivingRoomMR
             proxyRoot.SetActive(true);
             Physics.SyncTransforms();
             builder?.SetRoomReady(true);
+#if LIVING_ROOM_NAV
+            if (navigation != null) navigation.BuildNavMesh();
+#endif
             IsReady = true;
             roomReady?.Invoke();
+            foreach (var entry in entries) if (entry != null) entry.SetRoomReady(true);
         }
 
         private bool CreatePlane(MRUKAnchor anchor, BuildSurface.Kind kind, int layer)
@@ -185,6 +195,10 @@ namespace LivingRoomMR
 
         private void Clear()
         {
+            foreach (var entry in entries) if (entry != null) entry.SetRoomReady(false);
+#if LIVING_ROOM_NAV
+            if (navigation != null) navigation.RemoveData();
+#endif
             bool wasReady = IsReady;
             IsReady = false;
             if (builder != null)

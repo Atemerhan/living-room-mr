@@ -18,10 +18,13 @@ namespace LivingRoomMR
         private NavMeshDataInstance instance;
         private string state = "Prepare";
         private int wave;
+        private DesktopRoutes routes;
 
         public void Configure(BuildController controller, Transform placed)
         {
             builder = controller;
+            routes = gameObject.AddComponent<DesktopRoutes>();
+            routes.Configure(builder);
             buildings = placed;
             var template = Marker("Bolt template", Vector3.zero, 0.045f, Color.yellow, transform);
             template.SetActive(false);
@@ -47,6 +50,7 @@ namespace LivingRoomMR
 
         public void ArmTower(GameObject tower)
         {
+            routes.Rebuild();
             var muzzle = new GameObject("Muzzle").transform;
             muzzle.SetParent(tower.transform, false);
             muzzle.localPosition = Vector3.up * 0.38f;
@@ -55,18 +59,22 @@ namespace LivingRoomMR
 
         public bool DrawControls()
         {
-            GUI.Label(new Rect(16, 84, 480, 25), $"{state}    Wave {wave}/3    Base {health?.Current ?? 0}");
+            GUI.Label(new Rect(16, 84, 480, 25), $"{state}    Wave {wave}/3    Base {(health != null ? health.Current : 0)}   {routes.Hint}");
             if (Preparing && GUI.Button(new Rect(16, 113, 110, 30), "Start waves"))
             {
-                if (BakeRoute())
-                {
-                    Preparing = false;
-                    builder.CancelPreview();
-                    StartCoroutine(Waves());
-                }
+                TryStartWaves();
             }
             if (!GUI.Button(new Rect(137, 113, 100, 30), "Restart")) return false;
             ResetRound();
+            return true;
+        }
+
+        public bool TryStartWaves()
+        {
+            if (!Preparing || !BakeRoute()) return false;
+            Preparing = false;
+            builder.CancelPreview();
+            StartCoroutine(Waves());
             return true;
         }
 
@@ -148,7 +156,7 @@ namespace LivingRoomMR
             state = "Victory";
         }
 
-        private void ResetRound()
+        public void ResetRound()
         {
             StopAllCoroutines();
             builder.CancelPreview();
@@ -159,6 +167,8 @@ namespace LivingRoomMR
             actors.SetParent(transform);
             health = Marker("Base", Base, 0.25f, Color.cyan, actors).AddComponent<VirtualHealth>();
             wave = 0;
+            Physics.SyncTransforms();
+            routes.Rebuild();
             state = "Prepare";
             Preparing = true;
         }
