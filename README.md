@@ -1,5 +1,12 @@
 # 客厅战场与游乐园 · Living Room MR
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](./LICENSE)
+[![Unity 6 LTS](https://img.shields.io/badge/Unity-6000.0.66f2-000000.svg?logo=unity)](https://unity.com/)
+[![Meta Quest MR](https://img.shields.io/badge/Meta%20Quest-MRUK%20%2B%20Passthrough-0081FB.svg)](https://developers.meta.com/horizon/)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
+
+**[简体中文](./README.md) · [English](./README_EN.md) · [MVP 验证记录](./docs/mvp-validation.md) · [贡献指南](./CONTRIBUTING.md)**
+
 把真实客厅变成一张可以建造的地图。在茶几上摆一座塔，在地板上留出敌人的行进路线，再沿着家具边缘搭一条迷你过山车。项目使用 Unity 和 Meta Quest Passthrough，通过房间扫描、手势建造和塔防模拟，把真实空间变成关卡的一部分。
 
 ![玩法概念图。房间内有桌面塔、沿地板移动的虚拟敌人、沙发障碍和规划中的过山车](docs/images/room-overview.svg)
@@ -20,7 +27,7 @@
 
 ## 快速运行
 
-1. 克隆本分支，在 Unity Hub 中选择 **Add project from disk**，选中含 `Packages` 和 `ProjectSettings` 的仓库根目录。桌面项目固定 Unity **6000.0.66f2**，使用内置 3D 渲染、AI、物理和 IMGUI 模块。
+1. 克隆本仓库，在 Unity Hub 中选择 **Add project from disk**，选中含 `Packages` 和 `ProjectSettings` 的仓库根目录。桌面项目固定 Unity **6000.0.66f2**，使用内置 3D 渲染、AI、物理和 IMGUI 模块。
 2. 打开 **Living Room MR → Open Desktop Build Demo**，点击 **Play**。也可以将 `Assets/LivingRoomMR` 导入自己的项目，使用同一菜单。
 3. 准备阶段按住左键拖动，**R** 旋转，松手尝试放置，**Esc** 取消。左上角显示失败原因。青色粗线表示现有路线，黄色细线表示候选路线。战斗时点击 **Restart** 可立即回到空房间。
 4. 在路线旁摆几座塔，点击 **Start waves**。程序烘焙实际 NavMesh 并验证入口、基地和完整路径，通过后连续生成 3、4、5 只敌人。每只漏怪扣 1 点基地生命，基地初始 10 点。第三波结束后显示 Victory 或 Defeat。
@@ -190,7 +197,7 @@ flowchart TD
 
 ### 已验证与待验证
 
-- 本分支 C# 文件已做三组编译符号的语法解析，包含 Meta、导航和新输入分支。
+- 本仓库 C# 文件已做三组编译符号的语法解析，包含 Meta、导航和新输入分支。
 - 独立几何用例已覆盖贴面吸附、边缘越界、旋转后越界、凹形房间缺口、不同顶点绕序和三角形朝向。
 - Unity 播放、安装实际 Meta SDK 后的编译、APK 构建和 Quest 真机交互有待验证。图 1 和图 2 用于讲解玩法和算法。
 

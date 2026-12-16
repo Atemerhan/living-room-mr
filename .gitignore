@@ -5,7 +5,11 @@
 /[Bb]uilds/
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
 .vs/
+.idea/
+.DS_Store
 *.csproj
 *.sln
 *.apk
